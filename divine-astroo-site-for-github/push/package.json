@@ -1,9 +1,0 @@
-{
-  "name": "divine-astroo-push",
-  "private": true,
-  "description": "Sends the daily Panchang, horoscope and Tara Bala notifications",
-  "dependencies": {
-    "playwright": "^1.45.0",
-    "web-push": "^3.6.7"
-  }
-}

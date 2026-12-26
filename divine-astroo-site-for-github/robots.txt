@@ -1,4 +1,0 @@
-User-agent: *
-Allow: /
-
-Sitemap: https://apps-pocket.github.io/divine__astroo/sitemap.xml
