@@ -1,0 +1,53 @@
+name: Daily notifications
+
+on:
+  schedule:
+    - cron: '7 1 * * *'    # about 6:37 am Indian time  - Panchang
+    - cron: '37 2 * * *'   # about 8:07 am Indian time  - Horoscope
+    - cron: '37 3 * * *'   # about 9:07 am Indian time  - Tara Bala
+  workflow_dispatch:
+    inputs:
+      kind:
+        description: 'panchang, horoscope or tara'
+        required: true
+        default: 'panchang'
+
+permissions:
+  contents: read
+  actions: write
+
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install
+        run: |
+          cd push
+          npm install --no-audit --no-fund
+          npx playwright install --with-deps chromium
+      - name: Choose which message to send
+        run: |
+          case "${{ github.event.schedule }}" in
+            "7 1 * * *")  K=panchang ;;
+            "37 2 * * *") K=horoscope ;;
+            "37 3 * * *") K=tara ;;
+            *)            K="${{ github.event.inputs.kind }}" ;;
+          esac
+          echo "KIND=$K" >> "$GITHUB_ENV"
+      - name: Send
+        run: node push/send.js
+        env:
+          NODE_PATH: ${{ github.workspace }}/push/node_modules
+          APPS_SCRIPT_URL: ${{ secrets.APPS_SCRIPT_URL }}
+          PUSH_KEY: ${{ secrets.PUSH_KEY }}
+          VAPID_PUBLIC_KEY: ${{ secrets.VAPID_PUBLIC_KEY }}
+          VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
+      - name: Keep the schedule active
+        if: always()
+        run: gh workflow enable notify.yml || true
+        env:
+          GH_TOKEN: ${{ github.token }}
